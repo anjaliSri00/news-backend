@@ -1,7 +1,15 @@
 const { body, param, query } = require("express-validator");
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
+const ALLOWED_LAYOUTS = [
+  "card",
+  "hero",
+  "featured",
+  "compact",
+  "medium",
+  "grid",
+  "masonry",
+];
 /* ══════════════════════════════════════════════════════════
  * CREATE
  * ══════════════════════════════════════════════════════════ */
@@ -70,9 +78,9 @@ const createHomeDecor = [
     .withMessage("Tag must be 1–50 characters"),
 
   body("layout_type")
-    .optional()
-    .isIn(["featured", "compact", "medium"])
-    .withMessage("Layout type must be featured, compact, or medium"),
+    .optional({ nullable: true, checkFalsy: true })
+    .isIn(ALLOWED_LAYOUTS)
+    .withMessage(`Layout type must be one of: ${ALLOWED_LAYOUTS.join(", ")}`),
 
   body("is_active")
     .optional()
@@ -125,7 +133,9 @@ const updateHomeDecor = [
     .matches(slugPattern),
   body("excerpt").optional({ nullable: true }).isLength({ max: 500 }),
   body("content").optional().notEmpty(),
-  body("featured_image").optional({ nullable: true, checkFalsy: true }).isString(),
+  body("featured_image")
+    .optional({ nullable: true, checkFalsy: true })
+    .isString(),
   body("category")
     .optional({ nullable: true, checkFalsy: true })
     .isLength({ max: 120 }),
@@ -138,9 +148,9 @@ const updateHomeDecor = [
     .isLength({ max: 100 }),
   body("article_url").optional({ nullable: true, checkFalsy: true }).isURL(),
   body("layout_type")
-    .optional()
-    .isIn(["featured", "compact", "medium"])
-    .withMessage("Layout type must be featured, compact, or medium"),
+    .optional({ nullable: true, checkFalsy: true })
+    .isIn(ALLOWED_LAYOUTS)
+    .withMessage(`Layout type must be one of: ${ALLOWED_LAYOUTS.join(", ")}`),
 
   body("is_active")
     .optional()
@@ -173,7 +183,9 @@ const listHomeDecor = [
   query("category").optional().isString().trim().isLength({ max: 120 }),
   query("room_type").optional().isString().trim().isLength({ max: 60 }),
   query("style").optional().isString().trim().isLength({ max: 100 }),
-  query("layout_type").optional().isIn(["featured", "compact", "medium"]),
+  query("layout_type")
+    .optional()
+    .isIn(["featured", "compact", "medium", "hero", "card", "grid", "masonry"]),
   query("search").optional().isString().trim().isLength({ max: 200 }),
   query("sort")
     .optional()
